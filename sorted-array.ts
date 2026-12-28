@@ -262,15 +262,21 @@ export class SortedArray<ItemType> extends Array<ItemType> {
     arr: U,
     start?: T,
     end?: T,
-    comparator?: Comparator<T>,
+    comparator: Comparator<T> = this.compare,
     subarray?: boolean,
   ): U {
+    // Break ties in opposite directions to find the first value >= start
+    // and the first value > end, including duplicates at both boundaries.
     const startIndex = start === undefined
       ? 0
-      : this.getIndex<T, U>(arr, start, comparator, true);
-    const endIndex = end === undefined
-      ? arr.length
-      : this.getIndex<T, U>(arr, end, comparator, true, startIndex) + 1;
+      : this.getIndex<T, U>(arr, start, (a, b) => comparator(a, b) || 1, true);
+    const endIndex = end === undefined ? arr.length : this.getIndex<T, U>(
+      arr,
+      end,
+      (a, b) => comparator(a, b) || -1,
+      true,
+      startIndex,
+    );
     return subarray
       ? (arr as unknown as { subarray(start: number, end: number): U })
         .subarray(

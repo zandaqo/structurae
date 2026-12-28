@@ -467,3 +467,29 @@ test("[SortedArray.unshift] adds elemets to the array preserving order", () => {
   assertEquals(sorted.unshift(5, 0, 9), 8);
   assertEquals(Array.from(sorted), [0, 1, 2, 3, 4, 5, 8, 9]);
 });
+
+test("[SortedArray.getRange] excludes values beyond a missing end", () => {
+  const sorted = SortedArray.from([1, 4, 9, 15]);
+  assertEquals([...sorted.range(5, 10)], [9]);
+  assertEquals([...sorted.range(5, 8)], []);
+  assertEquals([...sorted.range(undefined, 0)], []);
+  assertEquals([...sorted.range(5, 20)], [9, 15]);
+  assertEquals(SortedArray.getRange(inversedFirst, 8, 5, customComparator), [
+    8,
+  ]);
+  const typed = new Uint32Array(sorted);
+  const range = SortedArray.getRange(typed, 5, 10, undefined, true);
+  assertEquals(range, new Uint32Array([9]));
+  assertEquals(range.buffer === typed.buffer, true);
+});
+
+test("[SortedArray.getRange] includes all values equal to either bound", () => {
+  assertEquals(SortedArray.getRange([1, 1, 1, 2, 2, 2, 3], 1, 2), [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+  ]);
+});
