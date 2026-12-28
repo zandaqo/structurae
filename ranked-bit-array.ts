@@ -99,6 +99,7 @@ export class RankedBitArray extends BitArray {
    * @return this
    */
   override setBit(index: number, value: Bit = 1): this {
+    if (this.getBit(index) === value) return this;
     super.setBit(index, value);
     const change = value || -1;
     for (

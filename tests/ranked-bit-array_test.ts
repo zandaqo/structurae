@@ -66,3 +66,15 @@ test("[RankedBitArray.getLength] returns the length of underlying TypedArray req
   assertEquals(RankedBitArray.getLength(65), 6);
   assertEquals(RankedBitArray.getLength(160), 10);
 });
+
+test("[RankedBitArray#setBit] ignores repeated writes across buckets", () => {
+  const array = RankedBitArray.create(128);
+  array.setBit(70, 0);
+  assertEquals(array.rank(100), 0);
+  array.setBit(10).setBit(40).setBit(40).setBit(99);
+  assertEquals(array.rank(100), 3);
+  assertEquals(array.select(3), 99);
+  array.setBit(40, 0).setBit(40, 0);
+  assertEquals(array.rank(100), 2);
+  assertEquals(array.select(2), 99);
+});
